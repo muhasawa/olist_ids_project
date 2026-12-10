@@ -1,0 +1,82 @@
+createOrReplace
+
+	table gold_dim_customers
+		lineageTag: c9c02891-50b2-4887-93ec-d2f42ca5d0fd
+		sourceLineageTag: [dbo].[gold_dim_customers]
+
+		column customer_id
+			dataType: string
+			isHidden
+			lineageTag: 0afca188-769a-484b-b500-500c39b93f04
+			sourceLineageTag: customer_id
+			summarizeBy: none
+			sourceColumn: customer_id
+
+			annotation SummarizationSetBy = Automatic
+
+		column customer_unique_id
+			dataType: string
+			lineageTag: c7dbbc12-8b9f-43a9-8fc5-a8c6493f7685
+			sourceLineageTag: customer_unique_id
+			summarizeBy: none
+			sourceColumn: customer_unique_id
+
+			annotation SummarizationSetBy = Automatic
+
+		column customer_zip_code_prefix
+			dataType: string
+			lineageTag: f9a0b7aa-80da-47ee-a872-a6a8d6074809
+			sourceLineageTag: customer_zip_code_prefix
+			summarizeBy: none
+			sourceColumn: customer_zip_code_prefix
+
+			annotation SummarizationSetBy = Automatic
+
+		column customer_city
+			dataType: string
+			lineageTag: 6d7981ea-b461-42a6-bb48-41bdf766647e
+			sourceLineageTag: customer_city
+			summarizeBy: none
+			sourceColumn: customer_city
+
+			annotation SummarizationSetBy = Automatic
+
+		column customer_state
+			dataType: string
+			lineageTag: ab214d15-b0c0-49ba-a16d-545cb62082d0
+			sourceLineageTag: customer_state
+			summarizeBy: none
+			sourceColumn: customer_state
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Cohort Month' = ```
+				
+				VAR FirstOrderDate = 
+				    CALCULATE(
+				        MIN(gold_dim_date[date]),
+				        ALLEXCEPT(gold_dim_customers, gold_dim_customers[customer_unique_id])
+				    )
+				RETURN
+				DATE(YEAR(FirstOrderDate), MONTH(FirstOrderDate), 1)
+				```
+			formatString: mmmm yyyy
+			lineageTag: 739cf4ea-2c83-4fbd-921f-391b7b79487b
+			summarizeBy: none
+			expressionContext: userContext
+
+			changedProperty = Name
+
+			changedProperty = FormatString
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+		partition gold_dim_customers = entity
+			mode: directLake
+			source
+				entityName: gold_dim_customers
+				schemaName: dbo
+				expressionSource: 'DirectLake - Olist_Lakehouse'
+

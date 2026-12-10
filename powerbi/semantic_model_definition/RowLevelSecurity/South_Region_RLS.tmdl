@@ -1,0 +1,9 @@
+createOrReplace
+
+	role South_Region
+		modelPermission: read
+
+		tablePermission gold_dim_customers = 'gold_dim_customers'[customer_state] IN {"PR", "SC", "RS"}
+
+		annotation PBI_Id = 55457eefb5044afb82ab93a42bf5f65e
+

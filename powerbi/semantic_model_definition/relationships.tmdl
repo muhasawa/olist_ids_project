@@ -1,0 +1,22 @@
+createOrReplace
+
+	relationship 38d06361-68b8-fe14-94d9-9c0d512f4003
+		relyOnReferentialIntegrity
+		fromColumn: gold_fact_order_items.customer_id
+		toColumn: gold_dim_customers.customer_id
+
+	relationship 21f72c95-4763-19bc-6833-d3e0a9b13719
+		relyOnReferentialIntegrity
+		fromColumn: gold_fact_order_items.product_id
+		toColumn: gold_dim_products.product_id
+
+	relationship fe2d35f3-9285-6ea7-8daa-0689c1b64056
+		relyOnReferentialIntegrity
+		fromColumn: gold_fact_order_items.seller_id
+		toColumn: gold_dim_sellers.seller_id
+
+	relationship 2e30f795-8091-1f01-9b5d-b3d76fb54427
+		relyOnReferentialIntegrity
+		fromColumn: gold_fact_order_items.order_date
+		toColumn: gold_dim_date.date
+

@@ -1,0 +1,89 @@
+createOrReplace
+
+	table gold_dim_products
+		lineageTag: 73638505-de73-493f-9168-4dbd597b1201
+		sourceLineageTag: [dbo].[gold_dim_products]
+
+		column product_id
+			dataType: string
+			isHidden
+			lineageTag: 2a033436-8a84-4755-9294-054b5b291ecf
+			sourceLineageTag: product_id
+			summarizeBy: none
+			sourceColumn: product_id
+
+			annotation SummarizationSetBy = Automatic
+
+		column product_category_name
+			dataType: string
+			lineageTag: d10a9620-de27-4b7c-bb4b-f7b61328d360
+			sourceLineageTag: product_category_name
+			summarizeBy: none
+			sourceColumn: product_category_name
+
+			annotation SummarizationSetBy = Automatic
+
+		column product_category_english
+			dataType: string
+			lineageTag: c6d191c1-1e02-4306-a8e2-c82137f91a52
+			sourceLineageTag: product_category_english
+			summarizeBy: none
+			sourceColumn: product_category_english
+
+			annotation SummarizationSetBy = Automatic
+
+		column product_weight_g
+			dataType: double
+			formatString: #,0
+			lineageTag: 0a9d42ec-b2ac-4d12-aff4-b7e17bfbacc4
+			sourceLineageTag: product_weight_g
+			summarizeBy: none
+			sourceColumn: product_weight_g
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column product_length_cm
+			dataType: double
+			formatString: #,0
+			lineageTag: d973bbdd-ae6e-4d3b-aac7-cda51bc24238
+			sourceLineageTag: product_length_cm
+			summarizeBy: none
+			sourceColumn: product_length_cm
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column product_height_cm
+			dataType: double
+			formatString: #,0
+			lineageTag: e83bc8e9-5d11-45ba-b33a-f27209d9cd33
+			sourceLineageTag: product_height_cm
+			summarizeBy: none
+			sourceColumn: product_height_cm
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column product_width_cm
+			dataType: double
+			formatString: #,0
+			lineageTag: 4f50b4b0-b044-40fe-8f41-0f8f798460b4
+			sourceLineageTag: product_width_cm
+			summarizeBy: none
+			sourceColumn: product_width_cm
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		partition gold_dim_products = entity
+			mode: directLake
+			source
+				entityName: gold_dim_products
+				schemaName: dbo
+				expressionSource: 'DirectLake - Olist_Lakehouse'
+

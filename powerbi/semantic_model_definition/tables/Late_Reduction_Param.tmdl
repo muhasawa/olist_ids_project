@@ -1,0 +1,26 @@
+createOrReplace
+
+	table Late_Reduction_Param
+		lineageTag: 9dc1ca25-123c-4027-a773-ccdb399fbc58
+
+		measure 'Selected Late Reduction %' = SELECTEDVALUE(Late_Reduction_Param[Value], 0.25)
+			formatString: 0%
+			lineageTag: 8d3dc3d2-237a-4374-a6f1-1983f0590af5
+
+			annotation PBI_FormatHint = {"isCustom":true}
+
+		column Value
+			formatString: 0%;-0%;0%
+			lineageTag: 243f93ae-6a77-40c3-a7b1-0b58c8e73ecc
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Value]
+
+			annotation SummarizationSetBy = User
+
+		partition Late_Reduction_Param = calculated
+			mode: import
+			source = GENERATESERIES(0, 0.50, 0.05)
+
+		annotation PBI_Id = 062780f5c21a4a7fa82b3fc81b7715f1
+

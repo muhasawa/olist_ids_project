@@ -1,0 +1,459 @@
+createOrReplace
+
+	table gold_fact_order_items
+		lineageTag: d302dd46-9bb6-4483-bce7-651fbbf18907
+		sourceLineageTag: [dbo].[gold_fact_order_items]
+
+		measure 'Total Revenue' = SUM(gold_fact_order_items[total_item_value])
+			formatString: $#,0.00
+			lineageTag: 8f6cd6f3-a775-4582-81fc-e5df4fa44846
+
+			changedProperty = Name
+
+			changedProperty = FormatString
+
+			annotation PBI_FormatHint = {"isCustom":true}
+
+		measure 'Product Sales' = SUM(gold_fact_order_items[price])
+			formatString: $#,0.00
+			lineageTag: a613e311-6399-4802-9512-e7c89a0d798d
+
+			changedProperty = Name
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Total Freight' = SUM(gold_fact_order_items[freight_value])
+			formatString: $#,0.00
+			lineageTag: 10e8879f-af4d-40a6-a831-7d2625bbd149
+
+			changedProperty = Name
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Total Orders' = DISTINCTCOUNT(gold_fact_order_items[order_id])
+			formatString: 0
+			lineageTag: 9949b377-96a6-4a0c-bc99-c4212e15792b
+
+			changedProperty = Name
+
+		measure 'Avg Delivery Days' = AVERAGE(gold_fact_order_items[delivery_days])
+			formatString: 0.00
+			lineageTag: c49826ba-6a9d-4012-9de6-2f84a9898910
+
+			changedProperty = Name
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Avg Review Score' = AVERAGE(gold_fact_order_items[avg_review_score])
+			formatString: 0.00
+			isHidden
+			lineageTag: 53bd27b6-b8ec-479f-bd11-d4c1d08b23e2
+
+			changedProperty = Name
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Late Delivery Rate' =
+				
+				DIVIDE(
+				    CALCULATE(DISTINCTCOUNT(gold_fact_order_items[order_id]), gold_fact_order_items[delay_days] > 0),
+				    [Total Orders],
+				    0
+				)
+			formatString: 0.00%;-0.00%;0.00%
+			lineageTag: b7702e4e-fced-4283-9225-5e652a4be4d5
+
+			changedProperty = Name
+
+			changedProperty = FormatString
+
+		measure GMV = [Total Revenue]
+			formatString: $#,0.00
+			lineageTag: e44867a8-0c43-4655-91ab-3dad98e86309
+
+			changedProperty = Name
+
+			changedProperty = FormatString
+
+			annotation PBI_FormatHint = {"isCustom":true}
+
+		measure AOV = DIVIDE([GMV], [Total Orders], 0)
+			formatString: $#,0.00
+			lineageTag: 0588f0a6-4ee3-4db5-8f77-feabd3744e15
+
+			changedProperty = Name
+
+			changedProperty = FormatString
+
+			annotation PBI_FormatHint = {"isCustom":true}
+
+		measure 'OTIF Delivery %' = 1 - [Late Delivery Rate]
+			formatString: 0.00%
+			lineageTag: 710b8763-6da1-46b4-b534-4acb64458dec
+
+			changedProperty = Name
+
+			changedProperty = FormatString
+
+			annotation PBI_FormatHint = {"isCustom":true}
+
+		measure 'NPS Proxy' = ```
+				
+				VAR TotalScored = 
+				    CALCULATE(
+				        COUNTROWS(gold_fact_order_items),
+				        NOT(ISBLANK(gold_fact_order_items[avg_review_score]))
+				    )
+				VAR Promoters = 
+				    CALCULATE(
+				        COUNTROWS(gold_fact_order_items),
+				        gold_fact_order_items[avg_review_score] >= 4.5
+				    )
+				VAR Detractors = 
+				    CALCULATE(
+				        COUNTROWS(gold_fact_order_items),
+				        gold_fact_order_items[avg_review_score] <= 3.0
+				    )
+				RETURN
+				DIVIDE(Promoters - Detractors, TotalScored, 0) * 100
+				```
+			formatString: +0.0;-0.0;0.0
+			lineageTag: dcab4ed3-7a4f-4158-a05f-0b459ed3aaba
+
+			changedProperty = Name
+
+			changedProperty = FormatString
+
+			annotation PBI_FormatHint = {"isCustom":true}
+
+		measure 'Unique Customers' = DISTINCTCOUNT(gold_dim_customers[customer_unique_id])
+			formatString: #,0
+			lineageTag: 5ec85d81-9f16-4a9b-8fc4-e82358b060a1
+
+			changedProperty = Name
+
+			changedProperty = FormatString
+
+			annotation PBI_FormatHint = {"isCustom":true}
+
+		measure 'Repeat Customer Rate %' = ```
+				
+				VAR RepeatCusts = 
+				    COUNTROWS(
+				        FILTER(
+				            VALUES(gold_dim_customers[customer_unique_id]),
+				            [Total Orders] > 1
+				        )
+				    )
+				RETURN
+				DIVIDE(RepeatCusts, [Unique Customers], 0)
+				```
+			formatString: " 0.00%"
+			lineageTag: 2dd3b503-f547-4b10-8607-69d2d417579d
+
+			changedProperty = Name
+
+			changedProperty = FormatString
+
+			annotation PBI_FormatHint = {"isCustom":true}
+
+		measure 'Cohort Retention %' = ```
+				
+				VAR CohortSize = 
+				    CALCULATE(
+				        [Unique Customers],
+				        REMOVEFILTERS(gold_dim_date)
+				    )
+				RETURN
+				DIVIDE([Unique Customers], CohortSize, 0)
+				```
+			formatString: 0.00%;-0.00%;0.00%
+			lineageTag: fd454507-a84b-4b53-b676-48021bae13c0
+
+			changedProperty = Name
+
+			changedProperty = FormatString
+
+		measure 'Projected Late Delivery Rate' = [Late Delivery Rate] * (1 - [Selected Late Reduction %])
+			formatString: " 0.00%"
+			lineageTag: 6158db3a-e5a3-4e8f-8fd8-1e8345f3dd43
+
+			changedProperty = Name
+
+			changedProperty = FormatString
+
+			annotation PBI_FormatHint = {"isCustom":true}
+
+		measure 'Projected Avg Review Score' = [Avg Review Score] + ([Late Delivery Rate] * [Selected Late Reduction %] * 1.72)
+			formatString: " 0.00"
+			lineageTag: c716eaf8-280b-4ca4-bee0-4a5f4084e84c
+
+			changedProperty = Name
+
+			changedProperty = FormatString
+
+			annotation PBI_FormatHint = {"isCustom":true}
+
+		measure 'Projected NPS Lift' = ([Late Delivery Rate] * [Selected Late Reduction %]) * 65
+			formatString: +0.0;-0.0;0.0
+			lineageTag: f5962170-ab58-4cc6-84c0-8e48c5e94d90
+
+			changedProperty = Name
+
+			changedProperty = FormatString
+
+			annotation PBI_FormatHint = {"isCustom":true}
+
+		column order_id
+			dataType: string
+			lineageTag: b45faa90-c371-453a-9723-3da2f0d086a6
+			sourceLineageTag: order_id
+			summarizeBy: none
+			sourceColumn: order_id
+
+			annotation SummarizationSetBy = Automatic
+
+		column order_item_id
+			dataType: string
+			lineageTag: deded637-1698-4fe5-8617-4c3af6d39c44
+			sourceLineageTag: order_item_id
+			summarizeBy: none
+			sourceColumn: order_item_id
+
+			annotation SummarizationSetBy = Automatic
+
+		column product_id
+			dataType: string
+			isHidden
+			lineageTag: 77191a0e-938c-4357-ba81-ede952c9210a
+			sourceLineageTag: product_id
+			summarizeBy: none
+			sourceColumn: product_id
+
+			changedProperty = IsHidden
+
+			annotation SummarizationSetBy = Automatic
+
+		column seller_id
+			dataType: string
+			isHidden
+			lineageTag: a89d82cb-01db-4923-8422-2f32eca4da6c
+			sourceLineageTag: seller_id
+			summarizeBy: none
+			sourceColumn: seller_id
+
+			changedProperty = IsHidden
+
+			annotation SummarizationSetBy = Automatic
+
+		column shipping_limit_date
+			dataType: dateTime
+			formatString: General Date
+			lineageTag: 3f49f35e-5994-443d-aa66-45bc1a2a48ff
+			sourceLineageTag: shipping_limit_date
+			summarizeBy: none
+			sourceColumn: shipping_limit_date
+
+			annotation SummarizationSetBy = Automatic
+
+		column price
+			dataType: double
+			isHidden
+			lineageTag: a3d9a7ca-d847-4db2-84e8-f12fa54ef670
+			sourceLineageTag: price
+			summarizeBy: none
+			sourceColumn: price
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column freight_value
+			dataType: double
+			isHidden
+			lineageTag: b8bc6944-9a28-48bc-8559-88074ec5f61f
+			sourceLineageTag: freight_value
+			summarizeBy: none
+			sourceColumn: freight_value
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column customer_id
+			dataType: string
+			isHidden
+			lineageTag: 0b1ac1d6-4500-410d-a827-9a2b188311cd
+			sourceLineageTag: customer_id
+			summarizeBy: none
+			sourceColumn: customer_id
+
+			changedProperty = IsHidden
+
+			annotation SummarizationSetBy = Automatic
+
+		column order_status
+			dataType: string
+			lineageTag: 77bb19da-fbd3-417d-9bbe-8344a667d884
+			sourceLineageTag: order_status
+			summarizeBy: none
+			sourceColumn: order_status
+
+			annotation SummarizationSetBy = Automatic
+
+		column order_purchase_timestamp
+			dataType: dateTime
+			formatString: General Date
+			lineageTag: 4af80f82-3af2-49ee-b3a4-7af826d83a96
+			sourceLineageTag: order_purchase_timestamp
+			summarizeBy: none
+			sourceColumn: order_purchase_timestamp
+
+			annotation SummarizationSetBy = Automatic
+
+		column order_date
+			dataType: dateTime
+			isHidden
+			formatString: General Date
+			lineageTag: 9a033e26-8d0d-4efc-9f72-b235a5d4429a
+			sourceLineageTag: order_date
+			summarizeBy: none
+			sourceColumn: order_date
+
+			changedProperty = IsHidden
+
+			annotation SummarizationSetBy = Automatic
+
+		column order_approved_at
+			dataType: dateTime
+			formatString: General Date
+			lineageTag: 8facf19b-6f4b-4685-bcd7-e5c212fcc31b
+			sourceLineageTag: order_approved_at
+			summarizeBy: none
+			sourceColumn: order_approved_at
+
+			annotation SummarizationSetBy = Automatic
+
+		column order_delivered_carrier_date
+			dataType: dateTime
+			formatString: General Date
+			lineageTag: 1181c14e-a024-4169-8942-e7c4383bbbf9
+			sourceLineageTag: order_delivered_carrier_date
+			summarizeBy: none
+			sourceColumn: order_delivered_carrier_date
+
+			annotation SummarizationSetBy = Automatic
+
+		column order_delivered_customer_date
+			dataType: dateTime
+			formatString: General Date
+			lineageTag: 11e24bf1-cfb7-4706-b16a-2ec5f869aa43
+			sourceLineageTag: order_delivered_customer_date
+			summarizeBy: none
+			sourceColumn: order_delivered_customer_date
+
+			annotation SummarizationSetBy = Automatic
+
+		column order_estimated_delivery_date
+			dataType: dateTime
+			formatString: General Date
+			lineageTag: 862d1daa-8ef0-46c2-81c3-dd1c0a98215d
+			sourceLineageTag: order_estimated_delivery_date
+			summarizeBy: none
+			sourceColumn: order_estimated_delivery_date
+
+			annotation SummarizationSetBy = Automatic
+
+		column delivery_days
+			dataType: double
+			isHidden
+			lineageTag: 4174500c-098c-4a42-9207-c9068071d620
+			sourceLineageTag: delivery_days
+			summarizeBy: none
+			sourceColumn: delivery_days
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column delay_days
+			dataType: double
+			isHidden
+			lineageTag: 69217d29-128b-4513-a34c-ada5ce3ec006
+			sourceLineageTag: delay_days
+			summarizeBy: none
+			sourceColumn: delay_days
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column order_total_payment
+			dataType: double
+			isHidden
+			lineageTag: 80232dcf-6869-4bd6-a74a-8c274a9f829a
+			sourceLineageTag: order_total_payment
+			summarizeBy: none
+			sourceColumn: order_total_payment
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column max_payment_installments
+			dataType: int64
+			formatString: 0
+			lineageTag: b9d04007-2659-4c1a-b402-b6c2ad513748
+			sourceLineageTag: max_payment_installments
+			summarizeBy: none
+			sourceColumn: max_payment_installments
+
+			annotation SummarizationSetBy = Automatic
+
+		column avg_review_score
+			dataType: double
+			isHidden
+			lineageTag: 993e12d6-d5b8-46ff-a770-e5213ecbe30e
+			sourceLineageTag: avg_review_score
+			summarizeBy: none
+			sourceColumn: avg_review_score
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column total_item_value
+			dataType: double
+			isHidden
+			lineageTag: de9ddbca-8067-4590-ad16-3e08e013e43c
+			sourceLineageTag: total_item_value
+			summarizeBy: none
+			sourceColumn: total_item_value
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column 'Freight Segment' =
+				
+				SWITCH(
+				    TRUE(),
+				    gold_fact_order_items[freight_value] < 15, "1. Low Freight (< $15)",
+				    gold_fact_order_items[freight_value] <= 30, "2. Standard Freight ($15–$30)",
+				    "3. High Freight (> $30)"
+				)
+			lineageTag: fd09da59-74bb-4441-8c0b-51f8d43a0c8a
+			summarizeBy: none
+			expressionContext: userContext
+
+			changedProperty = Name
+
+			annotation SummarizationSetBy = Automatic
+
+		partition gold_fact_order_items = entity
+			mode: directLake
+			source
+				entityName: gold_fact_order_items
+				schemaName: dbo
+				expressionSource: 'DirectLake - Olist_Lakehouse'
+

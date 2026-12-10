@@ -1,0 +1,212 @@
+createOrReplace
+
+	ref table gold_fact_order_items
+
+		measure AOV = DIVIDE([GMV], [Total Orders], 0)
+			formatString: $#,0.00
+			lineageTag: 0588f0a6-4ee3-4db5-8f77-feabd3744e15
+
+			changedProperty = Name
+
+			changedProperty = FormatString
+
+			annotation PBI_FormatHint = {"isCustom":true}
+
+		measure 'Avg Delivery Days' = AVERAGE(gold_fact_order_items[delivery_days])
+			formatString: 0.00
+			lineageTag: c49826ba-6a9d-4012-9de6-2f84a9898910
+
+			changedProperty = Name
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Avg Review Score' = AVERAGE(gold_fact_order_items[avg_review_score])
+			formatString: 0.00
+			isHidden
+			lineageTag: 53bd27b6-b8ec-479f-bd11-d4c1d08b23e2
+
+			changedProperty = Name
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Cohort Retention %' = ```
+				
+				VAR CohortSize = 
+				    CALCULATE(
+				        [Unique Customers],
+				        REMOVEFILTERS(gold_dim_date)
+				    )
+				RETURN
+				DIVIDE([Unique Customers], CohortSize, 0)
+				```
+			formatString: 0.00%;-0.00%;0.00%
+			lineageTag: fd454507-a84b-4b53-b676-48021bae13c0
+
+			changedProperty = Name
+
+			changedProperty = FormatString
+
+		measure GMV = [Total Revenue]
+			formatString: $#,0.00
+			lineageTag: e44867a8-0c43-4655-91ab-3dad98e86309
+
+			changedProperty = Name
+
+			changedProperty = FormatString
+
+			annotation PBI_FormatHint = {"isCustom":true}
+
+		measure 'Late Delivery Rate' =
+				
+				DIVIDE(
+				    CALCULATE(DISTINCTCOUNT(gold_fact_order_items[order_id]), gold_fact_order_items[delay_days] > 0),
+				    [Total Orders],
+				    0
+				)
+			formatString: 0.00%;-0.00%;0.00%
+			lineageTag: b7702e4e-fced-4283-9225-5e652a4be4d5
+
+			changedProperty = Name
+
+			changedProperty = FormatString
+
+		measure 'NPS Proxy' = ```
+				
+				VAR TotalScored = 
+				    CALCULATE(
+				        COUNTROWS(gold_fact_order_items),
+				        NOT(ISBLANK(gold_fact_order_items[avg_review_score]))
+				    )
+				VAR Promoters = 
+				    CALCULATE(
+				        COUNTROWS(gold_fact_order_items),
+				        gold_fact_order_items[avg_review_score] >= 4.5
+				    )
+				VAR Detractors = 
+				    CALCULATE(
+				        COUNTROWS(gold_fact_order_items),
+				        gold_fact_order_items[avg_review_score] <= 3.0
+				    )
+				RETURN
+				DIVIDE(Promoters - Detractors, TotalScored, 0) * 100
+				```
+			formatString: +0.0;-0.0;0.0
+			lineageTag: dcab4ed3-7a4f-4158-a05f-0b459ed3aaba
+
+			changedProperty = Name
+
+			changedProperty = FormatString
+
+			annotation PBI_FormatHint = {"isCustom":true}
+
+		measure 'OTIF Delivery %' = 1 - [Late Delivery Rate]
+			formatString: 0.00%
+			lineageTag: 710b8763-6da1-46b4-b534-4acb64458dec
+
+			changedProperty = Name
+
+			changedProperty = FormatString
+
+			annotation PBI_FormatHint = {"isCustom":true}
+
+		measure 'Product Sales' = SUM(gold_fact_order_items[price])
+			formatString: $#,0.00
+			lineageTag: a613e311-6399-4802-9512-e7c89a0d798d
+
+			changedProperty = Name
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Projected Avg Review Score' = [Avg Review Score] + ([Late Delivery Rate] * [Selected Late Reduction %] * 1.72)
+			formatString: " 0.00"
+			lineageTag: c716eaf8-280b-4ca4-bee0-4a5f4084e84c
+
+			changedProperty = Name
+
+			changedProperty = FormatString
+
+			annotation PBI_FormatHint = {"isCustom":true}
+
+		measure 'Projected Late Delivery Rate' = [Late Delivery Rate] * (1 - [Selected Late Reduction %])
+			formatString: " 0.00%"
+			lineageTag: 6158db3a-e5a3-4e8f-8fd8-1e8345f3dd43
+
+			changedProperty = Name
+
+			changedProperty = FormatString
+
+			annotation PBI_FormatHint = {"isCustom":true}
+
+		measure 'Projected NPS Lift' = ([Late Delivery Rate] * [Selected Late Reduction %]) * 65
+			formatString: +0.0;-0.0;0.0
+			lineageTag: f5962170-ab58-4cc6-84c0-8e48c5e94d90
+
+			changedProperty = Name
+
+			changedProperty = FormatString
+
+			annotation PBI_FormatHint = {"isCustom":true}
+
+		measure 'Repeat Customer Rate %' = ```
+				
+				VAR RepeatCusts = 
+				    COUNTROWS(
+				        FILTER(
+				            VALUES(gold_dim_customers[customer_unique_id]),
+				            [Total Orders] > 1
+				        )
+				    )
+				RETURN
+				DIVIDE(RepeatCusts, [Unique Customers], 0)
+				```
+			formatString: " 0.00%"
+			lineageTag: 2dd3b503-f547-4b10-8607-69d2d417579d
+
+			changedProperty = Name
+
+			changedProperty = FormatString
+
+			annotation PBI_FormatHint = {"isCustom":true}
+
+		measure 'Total Freight' = SUM(gold_fact_order_items[freight_value])
+			formatString: $#,0.00
+			lineageTag: 10e8879f-af4d-40a6-a831-7d2625bbd149
+
+			changedProperty = Name
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Total Orders' = DISTINCTCOUNT(gold_fact_order_items[order_id])
+			formatString: 0
+			lineageTag: 9949b377-96a6-4a0c-bc99-c4212e15792b
+
+			changedProperty = Name
+
+		measure 'Total Revenue' = SUM(gold_fact_order_items[total_item_value])
+			formatString: $#,0.00
+			lineageTag: 8f6cd6f3-a775-4582-81fc-e5df4fa44846
+
+			changedProperty = Name
+
+			changedProperty = FormatString
+
+			annotation PBI_FormatHint = {"isCustom":true}
+
+		measure 'Unique Customers' = DISTINCTCOUNT(gold_dim_customers[customer_unique_id])
+			formatString: #,0
+			lineageTag: 5ec85d81-9f16-4a9b-8fc4-e82358b060a1
+
+			changedProperty = Name
+
+			changedProperty = FormatString
+
+			annotation PBI_FormatHint = {"isCustom":true}
+
+	ref table Late_Reduction_Param
+
+		measure 'Selected Late Reduction %' = SELECTEDVALUE(Late_Reduction_Param[Value], 0.25)
+			formatString: 0%
+			lineageTag: 8d3dc3d2-237a-4374-a6f1-1983f0590af5
+
+			annotation PBI_FormatHint = {"isCustom":true}
+
