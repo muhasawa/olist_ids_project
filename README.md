@@ -20,9 +20,9 @@ olist_ids_project/
 │   ├── Olist_Ecommerce_Analytics_Report.pdf                 # Static PDF export of all 4 report pages
 │   └── semantic_model_definition/                           # Exported TMDL schema, DAX measures & RLS
 ├── docs/
-│   ├── Olist_Executive_Decision_Memo.pdf                    # 1-page executive decision memo
-│   ├── Olist_Technical_Appendix.pdf                         # 2-page architecture & optimization appendix
-│   └── olist_executive_presentation.pptx                    # 14-slide executive presentation
+│   ├── Decision_Memo.pdf                                    # 1-page executive decision memo
+│   ├── Technical_Appendix.pdf                               # 2-page architecture & optimization appendix
+│   └── Olist_ECommerce_Analytics_Executive_Presentation     # 14-slide executive presentation
 ├── screenshots/                                             # BPA Before/After, DAX Studio, RLS & report pages
 ├── requirements.txt                                         # Reproducible Python package dependencies
 └── README.md
