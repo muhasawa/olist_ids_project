@@ -25,4 +25,4 @@ olist_ids_project/
 │   └── Olist_ECommerce_Analytics_Executive_Presentation     # 14-slide executive presentation
 ├── screenshots/                                             # BPA Before/After, DAX Studio, RLS & report pages
 ├── requirements.txt                                         # Reproducible Python package dependencies
-└── README.md
+└── README.md                                                # pip install -r requirements.txt
